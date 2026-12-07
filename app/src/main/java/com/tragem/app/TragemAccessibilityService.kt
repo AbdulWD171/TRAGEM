@@ -11,9 +11,6 @@ class TragemAccessibilityService : AccessibilityService() {
     companion object {
         @Volatile
         var instance: TragemAccessibilityService? = null
-
-        /** تطبيقات حساسة يتم تجاهلها دائماً (أضف حزماً هنا). */
-        val blockedPackages = mutableSetOf<String>()
     }
 
     override fun onServiceConnected() {
@@ -28,11 +25,12 @@ class TragemAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
     override fun onInterrupt() {}
 
+    fun foregroundPackage(): String? = rootInActiveWindow?.packageName?.toString()
+
     /** يجمع كل النصوص الظاهرة في النافذة النشطة مع مواضعها على الشاشة. */
     fun collect(): List<TextBlock> {
         val root = rootInActiveWindow ?: return emptyList()
-        val pkg = root.packageName?.toString()
-        if (pkg == packageName || pkg in blockedPackages) return emptyList()
+        if (root.packageName?.toString() == packageName) return emptyList()
         val out = mutableListOf<TextBlock>()
 
         fun walk(n: AccessibilityNodeInfo) {

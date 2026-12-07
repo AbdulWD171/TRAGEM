@@ -1,7 +1,6 @@
 package com.tragem.app
 
 import android.util.LruCache
-import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.common.model.DownloadConditions
 import com.google.mlkit.nl.languageid.LanguageIdentification
 import com.google.mlkit.nl.translate.TranslateLanguage
@@ -34,12 +33,16 @@ object TranslatorEngine {
         tr
     }
 
-    /** يرجع null إذا كان النص ليس عربياً ولا إنجليزياً أو قصيراً جداً. */
-    suspend fun translate(raw: String): String? {
+    /**
+     * @param from "ar" أو "en" إن كانت اللغة معروفة، وإلا تُكتشف تلقائياً.
+     * يرجع null إذا كان النص ليس عربياً ولا إنجليزياً أو قصيراً جداً.
+     */
+    suspend fun translate(raw: String, from: String? = null): String? {
         val text = raw.trim()
         if (text.length < 2) return null
         cache.get(text)?.let { return it }
-        val (src, dst) = when (langId.identifyLanguage(text).await()) {
+        val code = from ?: langId.identifyLanguage(text).await()
+        val (src, dst) = when (code) {
             "ar" -> TranslateLanguage.ARABIC to TranslateLanguage.ENGLISH
             "en" -> TranslateLanguage.ENGLISH to TranslateLanguage.ARABIC
             else -> return null
