@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">تراجم TRAGEM</string>
+    <string name="a11y_desc">تقرأ النص الظاهر على الشاشة عند ضغطك على الفقاعة فقط، لترجمته محلياً على جهازك. لا يُرسل أي نص خارج الجهاز.</string>
+</resources>
